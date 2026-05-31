@@ -1,0 +1,66 @@
+
+====================================================================
+      PROJECT: AUTOMATED ANALOG GAUGE READER (YOLOv8)
+      HYPERPARAMETERS CONFIGURATION & EXPLANATION
+====================================================================
+
+--- 1. MODEL & HARDWARE SETTINGS (Optimized for Kaggle P100) ---
+
+Model:       YOLOv8s (Small)
+Explanation: Selected for the best balance between speed and ability to detect small needles.
+
+Batch:       32
+Explanation: Maximizes P100 GPU memory usage to stabilize gradients and double training speed.
+
+ImgSz:       640
+Explanation: Standard resolution to force the model to learn shapes/geometry rather than texture details.
+
+Workers:     8
+Explanation: Utilizes all Kaggle CPU cores to pre-load data faster than the GPU can process it.
+
+Cache:       True (RAM)
+Explanation: Loads all 15,000 images into RAM (30GB) to eliminate disk reading delays.
+
+--------------------------------------------------------------------
+
+--- 2. TRAINING DURATION & STRATEGY ---
+
+Epochs:      25
+Explanation: Sufficient for a large dataset (15k images) where 1 epoch provides substantial learning.
+
+Patience:    5
+Explanation: Early stopping mechanism to halt training if accuracy doesn't improve for 5 epochs (prevents overfitting).
+
+Optimizer:   Auto (AdamW)
+Explanation: Automatically selected AdamW as it handles sparse gradients better and converges faster.
+
+lr0 / lrf:   0.01 (Initial & Final)
+Explanation: Standard learning rates to ensure the model learns fast initially and remains stable at the end.
+
+cos_lr:      True (Cosine Annealing)
+Explanation: Smoothly reduces learning rate to help the model settle into the best possible accuracy state.
+
+--------------------------------------------------------------------
+
+--- 3. DATA AUGMENTATION (Domain Robustness) ---
+
+Mosaic:      1.0 (ON)
+Explanation: Stitches 4 images into 1 to force the model to find needles without relying on background context.
+
+Close Mosaic: 5
+Explanation: Disables Mosaic for the last 5 epochs to fine-tune the model on real, un-augmented images.
+
+Degrees:     15.0
+Explanation: Rotates images +/- 15 degrees to ensure the model recognizes tilted or rotated meters.
+
+Perspective: 0.0005
+Explanation: slightly distorts images to simulate meters viewed from a side angle (oval shape).
+
+Scale:       0.5
+Explanation: Zooms in/out to handle cases where the camera is far or close to the meter.
+
+HSV (Color): h=0.01, s=0.5, v=0.3
+Explanation: Slightly alters brightness and color to handle different lighting conditions (Glare/Darkness).
+
+====================================================================
+Generated for Project Report Submission.
